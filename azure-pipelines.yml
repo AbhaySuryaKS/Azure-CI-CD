@@ -1,0 +1,30 @@
+trigger:
+  - main
+
+pool:
+  name: 'Default'   # Use vmImage: 'ubuntu-latest' if hosted parallelism is enabled
+
+steps:
+  - task: NodeTool@0
+    inputs:
+      versionSpec: '22.x'
+    displayName: 'Install Node.js'
+
+  - script: npm install
+    displayName: 'Install dependencies'
+
+  - task: ArchiveFiles@2
+    inputs:
+      rootFolderOrFile: '$(System.DefaultWorkingDirectory)'
+      includeRootFolder: false
+      archiveType: 'zip'
+      archiveFile: '$(Build.ArtifactStagingDirectory)/$(Build.BuildId).zip'
+      replaceExistingArchive: true
+
+  - task: AzureWebApp@1
+    inputs:
+      azureSubscription: 'azure-cicd-conn'
+      appType: 'webAppLinux'
+      appName: 'nodejs-cicd-20551'
+      package: '$(Build.ArtifactStagingDirectory)/$(Build.BuildId).zip'
+      runtimeStack: 'NODE|22-lts'
